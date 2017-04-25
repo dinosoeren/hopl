@@ -39,15 +39,15 @@ insert x s = makeBlack ( ins s )
                     Node c left x2 right
           makeBlack ( Node _ l x r ) = Node B l x r
 
-remove :: Ord elt => ( Set elt ) -> elt -> ( Set elt )
-remove Empty _ = Empty
-remove ( Node c left x2 right ) x = 
-    if x < x2 then balance c ( remove left x ) x2 right
-    else if x > x2 then balance c left x2 ( remove right x )
+remove :: Ord elt => elt -> ( Set elt ) -> ( Set elt )
+remove _ Empty = Empty
+remove x ( Node c left x2 right ) = 
+    if x < x2 then balance c ( remove x left ) x2 right
+    else if x > x2 then balance c left x2 ( remove x right )
     else rem left right -- x == x2
     where rem Empty Empty = Empty
-          rem ( Node c2 l2 z r2 ) Empty = balance c ( remove ( Node c2 l2 x2 r2 ) x ) z Empty
-          rem _ ( Node c2 l2 z r2 ) = balance c left z ( remove ( Node c2 l2 x2 r2 ) x )
+          rem ( Node c2 l2 z r2 ) Empty = balance c ( remove x ( Node c2 l2 x2 r2 ) ) z Empty
+          rem _ ( Node c2 l2 z r2 ) = balance c left z ( remove x ( Node c2 l2 x2 r2 ) )
 
 balance B (Node R (Node R a x b) y c) z d = Node R (Node B a x b) y (Node B c z d)
 balance B (Node R a x (Node R b y c)) z d = Node R (Node B a x b) y (Node B c z d)
@@ -91,6 +91,6 @@ t1 = insert 7 st6
 
 k1 = tfoldl (+) 0 t1
 
-t2 = remove t1 2
+t2 = remove 2 t1
 
 k2 = tfoldl (+) 0 t2
