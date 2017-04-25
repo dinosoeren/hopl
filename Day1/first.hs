@@ -87,7 +87,7 @@ foldmap l f =
         init = Empty
 -- this actually reverses the list
 
--- accomplish the same as sfilter but only using sfoldl
+-- accomplish the same as sfilter for SLL, but only using sfoldl
 foldfilter :: ( a -> Bool ) -> ( SLL a ) -> ( SLL a )
 foldfilter f l =
     sfoldl helper init l
