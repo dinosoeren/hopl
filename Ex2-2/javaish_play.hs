@@ -1,3 +1,5 @@
+-- Soeren Walls
+
 import JavaishTok
 import JavaishParse
 
@@ -27,9 +29,9 @@ program_to_html ( Program m c ) = "<html>\n<head>\n<link rel=\"stylesheet\" type
         cs = list_item_li "classdecllist" "Class Declaration List" (class_decl_list_to_html c "")
 
 main_class_to_html :: MainClass -> String
-main_class_to_html ( MClass name args body ) = 
-    list_item "maindesc" ("Class Name: " ++ name ++ ", Args: " ++ args) bodys
+main_class_to_html ( MClass name args body ) = list (desc ++ bodys)
     where
+        desc = list_item_bottom ("Class Name: " ++ name ++ ", Args: " ++ args)
         bodys = statement_to_html body
 
 statement_list_to_html :: StatementList -> String -> String
@@ -42,10 +44,11 @@ statement_list_to_html ( StatementList rest s ) body =
      statement_list_to_html rest ((statement_to_html s) ++ body)
 
 statement_item :: String -> String -> String -> String
-statement_item id name body = list_item_li ("statement" ++ id) (name ++ " (Statement)") body
+statement_item id name body = list_item_li ("statement" ++ id) (name) body
 
 -- All different implementations for Statements.
 statement_to_html :: Statement -> String
+statement_to_html ( Statement s ) = list_item_bottom s
 statement_to_html ( SList l ) = statement_item "statementlist" "Statement List" (list (statement_list_to_html l ""))
 statement_to_html ( SIfElse expr body1 body2 ) = statement_item "ifelse" "If Else" (list (es ++ b1s ++ b2s))
     where
@@ -67,13 +70,13 @@ statement_to_html ( SArrayEqual var ind val ) = statement_item "arrayequal" "Arr
         inds = expression_to_html ind
         vals = expression_to_html val
 statement_to_html StatementError = statement_item "error" "StatementError" ""
-statement_to_html _ = statement_item "error" "Unimplemented" ""
+-- statement_to_html _ = statement_item "error" "Unimplemented" ""
 
 ident_to_html :: Ident -> String
 ident_to_html id = list_item_bottom (show id)
 
 expression_item :: String -> String
-expression_item text = list_item_bottom (text)
+expression_item text = list_item_bottom text
 
 -- All different implementations for Expressions.
 expression_to_html :: Exp -> String
@@ -84,25 +87,42 @@ expression_to_html ( ExpOp left c right ) = list_item_li "expop" "Operation" tex
         lefts = expression_to_html left
         rights = expression_to_html right
 expression_to_html ( ExpComOp left c right ) = expression_to_html ( ExpOp left c right )
+expression_to_html ( ExpArray var ind ) = list_item_li "exparray" "Array" text
+    where
+        text = list ( vars ++ inds )
+        vars = expression_to_html var
+        inds = expression_to_html ind
+expression_to_html ( ExpFCall var prop params ) = list_item_li "expfcall" "Function Call" text
+    where
+        text = list ( vars ++ props ++ paramss )
+        vars = expression_to_html var
+        props = ident_to_html prop
+        paramss = explist_to_html params
 expression_to_html ( ExpInt i ) = expression_item ( show i )
-{-
-    = Exp String
-    | ExpOp Exp Char Exp
-    | ExpComOp Exp Char Exp
-    | ExpArray Exp Exp -- "Exp [ Exp ]"
-    | ExpFCall Exp Ident ExpList -- Exp . Ident ( ExpList )
-    | ExpInt Int
-    | ExpNewInt Exp
-    | ExpBool Bool -- True or False
-    | ExpIdent Ident
-    | ExpNewIdent Ident -- new Ident ()
-    | ExpExp Exp -- Exp ( Exp )
-    | ExpThis
-    | ExpNot Exp
-    | ExpLength Exp
-    | ExpError
--}
-expression_to_html _ = expression_item "Unimplemented" -- TODO: implement rest of expressions
+expression_to_html ( ExpNewInt name ) = list_item_li "expnewint" "New Integer Array" (expression_to_html name)
+expression_to_html ( ExpBool b ) = expression_item ( show b )
+expression_to_html ( ExpIdent id ) = expression_item ( ident_to_html id )
+expression_to_html ( ExpNewIdent name ) = list_item_li "expnewident" "New Object" (expression_item name)
+expression_to_html ( ExpExp expr ) = list_item_li "expexp" "Function" (expression_to_html expr)
+expression_to_html ExpThis = expression_item "this"
+expression_to_html ( ExpNot expr ) = list_item_li "expnot" "Not" (expression_to_html expr)
+expression_to_html ( ExpLength expr ) = list_item_li "explen" "Length" (expression_to_html expr)
+expression_to_html ExpError = expression_item "Expression Error"
+-- expression_to_html _ = expression_item "Unimplemented" -- TODO: implement rest of expressions
+
+explist_to_html :: ExpList -> String
+explist_to_html ExpListEmpty = list_item_li "explist" "Expression List (Empty)" ""
+explist_to_html ( ExpList first rest ) = list_item_li "explist" "Expression List" l
+    where
+        l = list (expression_to_html first ++ (exprest_to_html rest))
+explist_to_html ( ExpListExp first ) = list_item_li "explist" "Expression List" l
+    where
+        l = list (expression_to_html first)
+
+exprest_to_html :: ExpRest -> String
+exprest_to_html ( ExpRest rest ) = list_item_li "exprest" "Expression Rest" r
+    where
+        r = list (expression_to_html rest)
 
 class_decl_list_to_html :: ClassDeclList -> String -> String
 class_decl_list_to_html CEmpty body = body
@@ -113,13 +133,13 @@ class_decl_list_to_html ( ClassDeclList c rest ) body =
 
 class_decl_to_html :: ClassDecl -> String
 class_decl_to_html ( ClassDecl name parent varlist methodlist ) = 
-    list_item_li "classdecl" ("Class Name: " ++ name ++ ", Extends: " ++ parent) (list (varlists ++ methodlists))
+    list_item_li "classdecl" ("Class " ++ name ++ " extends " ++ parent) (list (varlists ++ methodlists))
     where
         varlists = var_decl_list_to_html varlist ""
         methodlists = method_decl_list_to_html methodlist ""
 
 var_decl_list_to_html :: VarDeclList -> String -> String
-var_decl_list_to_html VEmpty body = body ++ (list_item "vardecllist" "Variable Declaration List (Empty)" "")
+var_decl_list_to_html VEmpty body = body ++ (list_item_li "vardecllist" "Variable Declaration List (Empty)" "")
 var_decl_list_to_html ( VarDeclList vartype varname VEmpty ) body =
     list_item "vardecllist" "Variable Declaration List" vars
     where
@@ -132,7 +152,7 @@ var_decl_to_html vartype varname =
     list_item_bottom (show vartype ++ " " ++ show varname)
 
 method_decl_list_to_html :: MethodDeclList -> String -> String
-method_decl_list_to_html MEmpty body = body ++ (list_item "methoddecllist" "Method Declaration List (Empty)" "")
+method_decl_list_to_html MEmpty body = body ++ (list_item_li "methoddecllist" "Method Declaration List (Empty)" "")
 method_decl_list_to_html ( MethodDeclList m MEmpty ) body = 
     list_item "methoddecllist" "Method Declaration List" ms
     where
