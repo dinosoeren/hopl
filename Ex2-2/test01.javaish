@@ -1,0 +1,29 @@
+class T01 {
+    public static void main( String [] args )
+    {
+        System.out.println( 42 );
+    }
+}
+class Fake extends ExtraFake {
+    boolean y;
+    int j;
+    public int getMoney ( int x ) {
+        int[] z;
+        { if ( 3 < 5 ) { y = false; } else { y = true; } }
+        { while ( 1 ) { System.out.println( 42 ); } }
+        { z[3] = true; }
+        { x = x + x; }
+        { x = x < 4; }
+        { x = this.length; }
+        { x = new x ( ); }
+        { x = x [ x ]; }
+        { x = x.x( x , x ); }
+        { x = !x; }
+        { x = ( x ); }
+        { x = new int [ x ]; }
+        return x;
+    }
+}
+class Fake2 extends EvenMoreFake {
+    
+}

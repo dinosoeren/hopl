@@ -44,4 +44,4 @@ q0 = Stacks Empty Empty
 q1 = enqueue q0 0
 q2 = enqueue q1 2
 q3 = enqueue q2 4
-q4 = dequeue q3
+(first, q4) = dequeue q3
