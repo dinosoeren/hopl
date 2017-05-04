@@ -1,0 +1,14 @@
+class T01 {
+    public static void main( String [] args )
+    {
+        System.out.println( 42 + 43 );
+    }
+}
+
+class f2 {
+    public int f( int t )
+    {
+        if( t < x ) a = b; else b = c;
+        return 4;
+    }
+}
