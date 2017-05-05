@@ -1267,19 +1267,18 @@ alexScanTokens2 str = go (alexStartPos, '\n', [], str)
 parseError :: [Token] -> a
 parseError tokenList = let pos = tokenPosn(head(tokenList))
     in
-    error ("parse error at " ++ show (head(tokenList))++ show(getLineNum(pos)) ++ ":" ++ show(getColumnNum(pos)))
+    error ( show(getLineNum(pos)) ++ ":" ++ show(getColumnNum(pos)) ++ " error: " ++ msg (head(tokenList)) )
+    where msg token =
+            case token of
+                ( TSemiColon _ ) -> "unexpected semicolon"
+                ( TIdent _ v ) -> "unexpected variable " ++ v
+                _ -> "\n\nCall Suicide Prevention Hotline @ 1-800-273-8255.\n"
 
-main = do
-    s <- getContents
-    print (alexScanTokens2 s)
-
-{-
 main = do
   inStr <- getContents
-  let parseTree = javaish (alexScanTokens inStr)
+  let parseTree = javaish (alexScanTokens2 inStr)
   putStrLn ("parseTree:" ++ show(parseTree))
   print "done"
--}
 {-# LINE 1 "templates/GenericTemplate.hs" #-}
 {-# LINE 1 "templates/GenericTemplate.hs" #-}
 {-# LINE 1 "<built-in>" #-}
