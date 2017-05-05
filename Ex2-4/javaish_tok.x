@@ -2,7 +2,7 @@
   module JavaishTok where
 }
 
-%wrapper "basic"
+%wrapper "posn"
 
 $digit    = 0-9            -- digits
 $alpha    = [a-zA-Z]       -- alphabetic characters
@@ -60,11 +60,6 @@ tokens :-
 {
 -- Each action has type :: String -> Token
 
-data AlexPosn = AlexPn !Int --absolute character offset
-    !Int -- line number
-    !Int -- column number
-    deriving ( Eq, Show )
-
 -- The token type:
 data Token =
           TLeftBrace AlexPosn |
@@ -104,5 +99,42 @@ data Token =
           TStringLiteral AlexPosn String |
           TReturn AlexPosn
           deriving( Eq, Show )
+
+tokenPosn :: Token -> AlexPosn
+tokenPosn ( TLeftBrace p ) = p
+tokenPosn ( TRightBrace p ) = p
+tokenPosn ( TComma p ) = p
+tokenPosn ( TLeftBrack p ) = p
+tokenPosn ( TRightBrack p ) = p
+tokenPosn ( TClass p ) = p
+tokenPosn ( TPublic p ) = p
+tokenPosn ( TString p ) = p
+tokenPosn ( TStatic p ) = p
+tokenPosn ( TVoid p ) = p
+tokenPosn ( TMain p ) = p
+tokenPosn ( TExtend p ) = p
+tokenPosn ( TInt p ) = p
+tokenPosn ( TBool p ) = p
+tokenPosn ( TIf p ) = p
+tokenPosn ( TElse p ) = p
+tokenPosn ( TTrue p ) = p
+tokenPosn ( TFalse p ) = p
+tokenPosn ( TThis p ) = p
+tokenPosn ( TWhile p ) = p
+tokenPosn ( TNew p ) = p
+tokenPosn ( TOp p _ ) = p
+tokenPosn ( TComOp p _ ) = p
+tokenPosn ( TNot p ) = p
+tokenPosn ( TEquals p ) = p
+tokenPosn ( TPeriod p ) = p
+tokenPosn ( TSemiColon p ) = p
+tokenPosn ( TLeftParen p ) = p
+tokenPosn ( TRightParen p ) = p
+tokenPosn ( TIdent p _ ) = p
+tokenPosn ( TPrint p ) = p
+tokenPosn ( TIntLiteral p _ ) = p
+tokenPosn ( TFloatLiteral p _ ) = p
+tokenPosn ( TStringLiteral p _ ) = p
+tokenPosn ( TReturn p ) = p
 
 }

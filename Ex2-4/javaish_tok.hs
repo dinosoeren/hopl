@@ -39,7 +39,7 @@ import Array
 
 
 {-# LINE 18 "<built-in>" #-}
-{-# LINE 1 "/var/folders/r6/c8w13tz97099w_r0q0n10yc00000gn/T/ghc18373_0/ghc_2.h" #-}
+{-# LINE 1 "/var/folders/r6/c8w13tz97099w_r0q0n10yc00000gn/T/ghc18382_0/ghc_2.h" #-}
 
 
 
@@ -468,7 +468,24 @@ type Byte = Word8
 -- The input type
 
 
-{-# LINE 79 "templates/wrappers.hs" #-}
+type AlexInput = (AlexPosn,     -- current position,
+                  Char,         -- previous char
+                  [Byte],       -- pending bytes on current char
+                  String)       -- current input string
+
+ignorePendingBytes :: AlexInput -> AlexInput
+ignorePendingBytes (p,c,_ps,s) = (p,c,[],s)
+
+alexInputPrevChar :: AlexInput -> Char
+alexInputPrevChar (_p,c,_bs,_s) = c
+
+alexGetByte :: AlexInput -> Maybe (Byte,AlexInput)
+alexGetByte (p,c,(b:bs),s) = Just (b,(p,c,bs,s))
+alexGetByte (_,_,[],[]) = Nothing
+alexGetByte (p,_,[],(c:s))  = let p' = alexMove p c
+                                  (b:bs) = utf8Encode c
+                              in p' `seq`  Just (b, (p', c, bs, s))
+
 
 
 {-# LINE 102 "templates/wrappers.hs" #-}
@@ -490,7 +507,17 @@ type Byte = Word8
 -- assuming the usual eight character tab stops.
 
 
-{-# LINE 161 "templates/wrappers.hs" #-}
+data AlexPosn = AlexPn !Int !Int !Int
+        deriving (Eq,Show)
+
+alexStartPos :: AlexPosn
+alexStartPos = AlexPn 0 1 1
+
+alexMove :: AlexPosn -> Char -> AlexPosn
+alexMove (AlexPn a l c) '\t' = AlexPn (a+1)  l     (((c+alex_tab_size-1) `div` alex_tab_size)*alex_tab_size+1)
+alexMove (AlexPn a l _) '\n' = AlexPn (a+1) (l+1)   1
+alexMove (AlexPn a l c) _    = AlexPn (a+1)  l     (c+1)
+
 
 -- -----------------------------------------------------------------------------
 -- Default monad
@@ -510,27 +537,7 @@ type Byte = Word8
 -- Basic wrapper
 
 
-type AlexInput = (Char,[Byte],String)
-
-alexInputPrevChar :: AlexInput -> Char
-alexInputPrevChar (c,_,_) = c
-
--- alexScanTokens :: String -> [token]
-alexScanTokens str = go ('\n',[],str)
-  where go inp@(_,_bs,s) =
-          case alexScan inp 0 of
-                AlexEOF -> []
-                AlexError _ -> error "lexical error"
-                AlexSkip  inp' _ln     -> go inp'
-                AlexToken inp' len act -> act (take len s) : go inp'
-
-alexGetByte :: AlexInput -> Maybe (Byte,AlexInput)
-alexGetByte (c,(b:bs),s) = Just (b,(c,bs,s))
-alexGetByte (_,[],[])    = Nothing
-alexGetByte (_,[],(c:s)) = case utf8Encode c of
-                             (b:bs) -> Just (b, (c, bs, s))
-                             [] -> Nothing
-
+{-# LINE 402 "templates/wrappers.hs" #-}
 
 
 -- -----------------------------------------------------------------------------
@@ -549,7 +556,15 @@ alexGetByte (_,[],(c:s)) = case utf8Encode c of
 -- Adds text positions to the basic model.
 
 
-{-# LINE 455 "templates/wrappers.hs" #-}
+--alexScanTokens :: String -> [token]
+alexScanTokens str = go (alexStartPos,'\n',[],str)
+  where go inp@(pos,_,_,str) =
+          case alexScan inp 0 of
+                AlexEOF -> []
+                AlexError ((AlexPn _ line column),_,_,_) -> error $ "lexical error at line " ++ (show line) ++ ", column " ++ (show column)
+                AlexSkip  inp' _ln     -> go inp'
+                AlexToken inp' len act -> act pos (take len str) : go inp'
+
 
 
 -- -----------------------------------------------------------------------------
@@ -586,11 +601,6 @@ alex_actions = array (0::Int,112) [(111,alex_action_1),(110,alex_action_2),(109,
 {-# LINE 60 "javaish_tok.x" #-}
 
 -- Each action has type :: String -> Token
-
-data AlexPosn = AlexPn !Int --absolute character offset
-    !Int -- line number
-    !Int -- column number
-    deriving ( Eq, Show )
 
 -- The token type:
 data Token =
@@ -631,6 +641,43 @@ data Token =
           TStringLiteral AlexPosn String |
           TReturn AlexPosn
           deriving( Eq, Show )
+
+tokenPosn :: Token -> AlexPosn
+tokenPosn ( TLeftBrace p ) = p
+tokenPosn ( TRightBrace p ) = p
+tokenPosn ( TComma p ) = p
+tokenPosn ( TLeftBrack p ) = p
+tokenPosn ( TRightBrack p ) = p
+tokenPosn ( TClass p ) = p
+tokenPosn ( TPublic p ) = p
+tokenPosn ( TString p ) = p
+tokenPosn ( TStatic p ) = p
+tokenPosn ( TVoid p ) = p
+tokenPosn ( TMain p ) = p
+tokenPosn ( TExtend p ) = p
+tokenPosn ( TInt p ) = p
+tokenPosn ( TBool p ) = p
+tokenPosn ( TIf p ) = p
+tokenPosn ( TElse p ) = p
+tokenPosn ( TTrue p ) = p
+tokenPosn ( TFalse p ) = p
+tokenPosn ( TThis p ) = p
+tokenPosn ( TWhile p ) = p
+tokenPosn ( TNew p ) = p
+tokenPosn ( TOp p _ ) = p
+tokenPosn ( TComOp p _ ) = p
+tokenPosn ( TNot p ) = p
+tokenPosn ( TEquals p ) = p
+tokenPosn ( TPeriod p ) = p
+tokenPosn ( TSemiColon p ) = p
+tokenPosn ( TLeftParen p ) = p
+tokenPosn ( TRightParen p ) = p
+tokenPosn ( TIdent p _ ) = p
+tokenPosn ( TPrint p ) = p
+tokenPosn ( TIntLiteral p _ ) = p
+tokenPosn ( TFloatLiteral p _ ) = p
+tokenPosn ( TStringLiteral p _ ) = p
+tokenPosn ( TReturn p ) = p
 
 
 alex_action_1 =  \p s -> TClass p 

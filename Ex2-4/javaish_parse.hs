@@ -667,7 +667,7 @@ happyReduction_2 (_ `HappyStk`
 	(HappyAbsSyn14  happy_var_15) `HappyStk`
 	_ `HappyStk`
 	_ `HappyStk`
-	(HappyTerminal (TIdent happy_var_12)) `HappyStk`
+	(HappyTerminal (TIdent _ happy_var_12)) `HappyStk`
 	_ `HappyStk`
 	_ `HappyStk`
 	_ `HappyStk`
@@ -677,7 +677,7 @@ happyReduction_2 (_ `HappyStk`
 	_ `HappyStk`
 	_ `HappyStk`
 	_ `HappyStk`
-	(HappyTerminal (TIdent happy_var_2)) `HappyStk`
+	(HappyTerminal (TIdent _ happy_var_2)) `HappyStk`
 	_ `HappyStk`
 	happyRest)
 	 = HappyAbsSyn5
@@ -702,7 +702,7 @@ happyReduction_5 (_ `HappyStk`
 	(HappyAbsSyn8  happy_var_5) `HappyStk`
 	(HappyAbsSyn10  happy_var_4) `HappyStk`
 	_ `HappyStk`
-	(HappyTerminal (TIdent happy_var_2)) `HappyStk`
+	(HappyTerminal (TIdent _ happy_var_2)) `HappyStk`
 	_ `HappyStk`
 	happyRest)
 	 = HappyAbsSyn7
@@ -714,9 +714,9 @@ happyReduction_6 (_ `HappyStk`
 	(HappyAbsSyn8  happy_var_7) `HappyStk`
 	(HappyAbsSyn10  happy_var_6) `HappyStk`
 	_ `HappyStk`
-	(HappyTerminal (TIdent happy_var_4)) `HappyStk`
+	(HappyTerminal (TIdent _ happy_var_4)) `HappyStk`
 	_ `HappyStk`
-	(HappyTerminal (TIdent happy_var_2)) `HappyStk`
+	(HappyTerminal (TIdent _ happy_var_2)) `HappyStk`
 	_ `HappyStk`
 	happyRest)
 	 = HappyAbsSyn7
@@ -747,7 +747,7 @@ happyReduction_9 (_ `HappyStk`
 	_ `HappyStk`
 	(HappyAbsSyn12  happy_var_5) `HappyStk`
 	_ `HappyStk`
-	(HappyTerminal (TIdent happy_var_3)) `HappyStk`
+	(HappyTerminal (TIdent _ happy_var_3)) `HappyStk`
 	(HappyAbsSyn13  happy_var_2) `HappyStk`
 	_ `HappyStk`
 	happyRest)
@@ -769,7 +769,7 @@ happyReduction_11  =  HappyAbsSyn10
 
 happyReduce_12 = happySpecReduce_3  11 happyReduction_12
 happyReduction_12 _
-	(HappyTerminal (TIdent happy_var_2))
+	(HappyTerminal (TIdent _ happy_var_2))
 	(HappyAbsSyn13  happy_var_1)
 	 =  HappyAbsSyn11
 		 (VarDeclList happy_var_1 happy_var_2 VEmpty
@@ -779,7 +779,7 @@ happyReduction_12 _ _ _  = notHappyAtAll
 happyReduce_13 = happyReduce 4 11 happyReduction_13
 happyReduction_13 ((HappyAbsSyn11  happy_var_4) `HappyStk`
 	_ `HappyStk`
-	(HappyTerminal (TIdent happy_var_2)) `HappyStk`
+	(HappyTerminal (TIdent _ happy_var_2)) `HappyStk`
 	(HappyAbsSyn13  happy_var_1) `HappyStk`
 	happyRest)
 	 = HappyAbsSyn11
@@ -787,7 +787,7 @@ happyReduction_13 ((HappyAbsSyn11  happy_var_4) `HappyStk`
 	) `HappyStk` happyRest
 
 happyReduce_14 = happySpecReduce_2  12 happyReduction_14
-happyReduction_14 (HappyTerminal (TIdent happy_var_2))
+happyReduction_14 (HappyTerminal (TIdent _ happy_var_2))
 	(HappyAbsSyn13  happy_var_1)
 	 =  HappyAbsSyn12
 		 (FormalList happy_var_1 happy_var_2 FEmpty
@@ -796,7 +796,7 @@ happyReduction_14 _ _  = notHappyAtAll
 
 happyReduce_15 = happySpecReduce_3  12 happyReduction_15
 happyReduction_15 (HappyAbsSyn12  happy_var_3)
-	(HappyTerminal (TIdent happy_var_2))
+	(HappyTerminal (TIdent _ happy_var_2))
 	(HappyAbsSyn13  happy_var_1)
 	 =  HappyAbsSyn12
 		 (FormalList happy_var_1 happy_var_2 happy_var_3
@@ -824,7 +824,7 @@ happyReduction_18 _
 	)
 
 happyReduce_19 = happySpecReduce_1  13 happyReduction_19
-happyReduction_19 (HappyTerminal (TIdent happy_var_1))
+happyReduction_19 (HappyTerminal (TIdent _ happy_var_1))
 	 =  HappyAbsSyn13
 		 (TypeIdent happy_var_1
 	)
@@ -878,7 +878,7 @@ happyReduce_24 = happyReduce 4 14 happyReduction_24
 happyReduction_24 (_ `HappyStk`
 	(HappyAbsSyn16  happy_var_3) `HappyStk`
 	_ `HappyStk`
-	(HappyTerminal (TIdent happy_var_1)) `HappyStk`
+	(HappyTerminal (TIdent _ happy_var_1)) `HappyStk`
 	happyRest)
 	 = HappyAbsSyn14
 		 (SEqual happy_var_1 happy_var_3
@@ -891,7 +891,7 @@ happyReduction_25 (_ `HappyStk`
 	_ `HappyStk`
 	(HappyAbsSyn16  happy_var_3) `HappyStk`
 	_ `HappyStk`
-	(HappyTerminal (TIdent happy_var_1)) `HappyStk`
+	(HappyTerminal (TIdent _ happy_var_1)) `HappyStk`
 	happyRest)
 	 = HappyAbsSyn14
 		 (SArrayEqual happy_var_1 happy_var_3 happy_var_6
@@ -914,7 +914,7 @@ happyReduction_27 _ _  = notHappyAtAll
 
 happyReduce_28 = happySpecReduce_3  16 happyReduction_28
 happyReduction_28 (HappyAbsSyn17  happy_var_3)
-	(HappyTerminal (TOp happy_var_2))
+	(HappyTerminal (TOp _ happy_var_2))
 	(HappyAbsSyn16  happy_var_1)
 	 =  HappyAbsSyn16
 		 (ExpOp happy_var_1 happy_var_2 happy_var_3
@@ -923,7 +923,7 @@ happyReduction_28 _ _ _  = notHappyAtAll
 
 happyReduce_29 = happySpecReduce_3  16 happyReduction_29
 happyReduction_29 (HappyAbsSyn17  happy_var_3)
-	(HappyTerminal (TComOp happy_var_2))
+	(HappyTerminal (TComOp _ happy_var_2))
 	(HappyAbsSyn16  happy_var_1)
 	 =  HappyAbsSyn16
 		 (ExpComOp happy_var_1 happy_var_2 happy_var_3
@@ -975,7 +975,7 @@ happyReduce_35 = happyReduce 6 18 happyReduction_35
 happyReduction_35 (_ `HappyStk`
 	(HappyAbsSyn19  happy_var_5) `HappyStk`
 	_ `HappyStk`
-	(HappyTerminal (TIdent happy_var_3)) `HappyStk`
+	(HappyTerminal (TIdent _ happy_var_3)) `HappyStk`
 	_ `HappyStk`
 	(HappyAbsSyn18  happy_var_1) `HappyStk`
 	happyRest)
@@ -984,7 +984,7 @@ happyReduction_35 (_ `HappyStk`
 	) `HappyStk` happyRest
 
 happyReduce_36 = happySpecReduce_1  18 happyReduction_36
-happyReduction_36 (HappyTerminal (TIntLiteral happy_var_1))
+happyReduction_36 (HappyTerminal (TIntLiteral _ happy_var_1))
 	 =  HappyAbsSyn18
 		 (ExpInt happy_var_1
 	)
@@ -1003,7 +1003,7 @@ happyReduction_38 _
 	)
 
 happyReduce_39 = happySpecReduce_1  18 happyReduction_39
-happyReduction_39 (HappyTerminal (TIdent happy_var_1))
+happyReduction_39 (HappyTerminal (TIdent _ happy_var_1))
 	 =  HappyAbsSyn18
 		 (ExpIdent happy_var_1
 	)
@@ -1029,7 +1029,7 @@ happyReduction_41 (_ `HappyStk`
 happyReduce_42 = happyReduce 4 18 happyReduction_42
 happyReduction_42 (_ `HappyStk`
 	_ `HappyStk`
-	(HappyTerminal (TIdent happy_var_2)) `HappyStk`
+	(HappyTerminal (TIdent _ happy_var_2)) `HappyStk`
 	_ `HappyStk`
 	happyRest)
 	 = HappyAbsSyn18
@@ -1079,40 +1079,40 @@ happyNewToken action sts stk [] =
 happyNewToken action sts stk (tk:tks) =
 	let cont i = action i i tk (HappyState action) sts stk tks in
 	case tk of {
-	TClass -> cont 21;
-	TNew -> cont 22;
-	TString -> cont 23;
-	TStatic -> cont 24;
-	TVoid -> cont 25;
-	TMain -> cont 26;
-	TPublic -> cont 27;
-	TReturn -> cont 28;
-	TExtend -> cont 29;
-	TInt -> cont 30;
-	TBool -> cont 31;
-	TIf -> cont 32;
-	TElse -> cont 33;
-	TTrue -> cont 34;
-	TFalse -> cont 35;
-	TThis -> cont 36;
-	TLength -> cont 37;
-	TWhile -> cont 38;
-	TIntLiteral happy_dollar_dollar -> cont 39;
-	TIdent happy_dollar_dollar -> cont 40;
-	TLeftBrace -> cont 41;
-	TRightBrace -> cont 42;
-	TComma -> cont 43;
-	TLeftBrack -> cont 44;
-	TRightBrack -> cont 45;
-	TOp happy_dollar_dollar -> cont 46;
-	TComOp happy_dollar_dollar -> cont 47;
-	TLeftParen -> cont 48;
-	TRightParen -> cont 49;
-	TSemiColon -> cont 50;
-	TPeriod -> cont 51;
-	TNot -> cont 52;
-	TEquals -> cont 53;
-	TPrint -> cont 54;
+	TClass _ -> cont 21;
+	TNew _ -> cont 22;
+	TString _ -> cont 23;
+	TStatic _ -> cont 24;
+	TVoid _ -> cont 25;
+	TMain _ -> cont 26;
+	TPublic _ -> cont 27;
+	TReturn _ -> cont 28;
+	TExtend _ -> cont 29;
+	TInt _ -> cont 30;
+	TBool _ -> cont 31;
+	TIf _ -> cont 32;
+	TElse _ -> cont 33;
+	TTrue _ -> cont 34;
+	TFalse _ -> cont 35;
+	TThis _ -> cont 36;
+	TLength _ -> cont 37;
+	TWhile _ -> cont 38;
+	TIntLiteral _ happy_dollar_dollar -> cont 39;
+	TIdent _ happy_dollar_dollar -> cont 40;
+	TLeftBrace _ -> cont 41;
+	TRightBrace _ -> cont 42;
+	TComma _ -> cont 43;
+	TLeftBrack _ -> cont 44;
+	TRightBrack _ -> cont 45;
+	TOp _ happy_dollar_dollar -> cont 46;
+	TComOp _ happy_dollar_dollar -> cont 47;
+	TLeftParen _ -> cont 48;
+	TRightParen _ -> cont 49;
+	TSemiColon _ -> cont 50;
+	TPeriod _ -> cont 51;
+	TNot _ -> cont 52;
+	TEquals _ -> cont 53;
+	TPrint _ -> cont 54;
 	_ -> happyError' (tk:tks)
 	}
 
@@ -1148,9 +1148,6 @@ javaish tks = happyRunIdentity happySomeParser where
 
 happySeq = happyDontSeq
 
-
-parseError :: [Token] -> a
-parseError _ = error "Parse error"
 
 -- "tuple" = "double", "triple", "quadruple", ...
 
@@ -1249,21 +1246,28 @@ data ExpRest
     = ExpRest Exp
     deriving (Show, Eq)
 
-getLineNum :: AlexPosn ‐> Int
+getLineNum :: AlexPosn -> Int
 getLineNum (AlexPn offset lineNum colNum) = lineNum
 
-getColumnNum :: AlexPosn ‐> Int
+getColumnNum :: AlexPosn -> Int
 getColumnNum (AlexPn offset lineNum colNum) = colNum
 
 -- alexScanTokens :: String ‐> [token]
 
-alexScanTokens2 str = go (alexStartPos, '\n', str)
-    where go inp@(pos, _, str) =
-        case alexScan inp 0 of
-            AlexEOF -> []
-            AlexError _ -> error ("lexical error @ line " ++ show (getLineNum(pos))
-            AlexSkip inp' len -> go inp'
-            AlexToken inp' len act -> act ((take len str) : go inp') pos
+--alexScanTokens2 str = go (alexStartPos, '\n', str)
+
+alexScanTokens2 str = go (alexStartPos, '\n', [], str)
+    where go inp@(pos, _, _, str) =
+            case alexScan inp 0 of
+                AlexEOF -> []
+                ( AlexError _ ) -> error ("lexical error @ line " ++ show (getLineNum(pos)) ++ " and column " ++ show (getColumnNum(pos)))
+                ( AlexSkip inp' len ) -> go inp'
+                ( AlexToken inp' len act ) -> act pos (take len str) : go inp'
+
+parseError :: [Token] -> a
+parseError tokenList = let pos = tokenPosn(head(tokenList))
+    in
+    error ("parse error at " ++ show (head(tokenList))++ show(getLineNum(pos)) ++ ":" ++ show(getColumnNum(pos)))
 
 main = do
     s <- getContents
@@ -1275,7 +1279,7 @@ main = do
   let parseTree = javaish (alexScanTokens inStr)
   putStrLn ("parseTree:" ++ show(parseTree))
   print "done"
-  -}
+-}
 {-# LINE 1 "templates/GenericTemplate.hs" #-}
 {-# LINE 1 "templates/GenericTemplate.hs" #-}
 {-# LINE 1 "<built-in>" #-}

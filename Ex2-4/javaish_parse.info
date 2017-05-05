@@ -60,40 +60,40 @@ Grammar
 -----------------------------------------------------------------------------
 Terminals
 -----------------------------------------------------------------------------
-	"class"        { TClass }
-	"new"          { TNew }
-	"String"       { TString }
-	"static"       { TStatic }
-	"void"         { TVoid }
-	"main"         { TMain }
-	"public"       { TPublic }
-	"return"       { TReturn }
-	"extends"      { TExtend }
-	"int"          { TInt }
-	"boolean"      { TBool }
-	"if"           { TIf }
-	"else"         { TElse }
-	"true"         { TTrue }
-	"false"        { TFalse }
-	"this"         { TThis }
-	"length"       { TLength }
-	"while"        { TWhile }
-	integer_literal{ TIntLiteral $$ }
-	ident          { TIdent $$ }
-	"{"            { TLeftBrace }
-	"}"            { TRightBrace }
-	","            { TComma }
-	"["            { TLeftBrack }
-	"]"            { TRightBrack }
-	op             { TOp $$ }
-	comop          { TComOp $$ }
-	"("            { TLeftParen }
-	")"            { TRightParen }
-	";"            { TSemiColon }
-	"."            { TPeriod }
-	"!"            { TNot }
-	"="            { TEquals }
-	"System.out.println"{ TPrint }
+	"class"        { TClass _ }
+	"new"          { TNew _ }
+	"String"       { TString _ }
+	"static"       { TStatic _ }
+	"void"         { TVoid _ }
+	"main"         { TMain _ }
+	"public"       { TPublic _ }
+	"return"       { TReturn _ }
+	"extends"      { TExtend _ }
+	"int"          { TInt _ }
+	"boolean"      { TBool _ }
+	"if"           { TIf _ }
+	"else"         { TElse _ }
+	"true"         { TTrue _ }
+	"false"        { TFalse _ }
+	"this"         { TThis _ }
+	"length"       { TLength _ }
+	"while"        { TWhile _ }
+	integer_literal{ TIntLiteral _ $$ }
+	ident          { TIdent _ $$ }
+	"{"            { TLeftBrace _ }
+	"}"            { TRightBrace _ }
+	","            { TComma _ }
+	"["            { TLeftBrack _ }
+	"]"            { TRightBrack _ }
+	op             { TOp _ $$ }
+	comop          { TComOp _ $$ }
+	"("            { TLeftParen _ }
+	")"            { TRightParen _ }
+	";"            { TSemiColon _ }
+	"."            { TPeriod _ }
+	"!"            { TNot _ }
+	"="            { TEquals _ }
+	"System.out.println"{ TPrint _ }
 
 -----------------------------------------------------------------------------
 Non-terminals

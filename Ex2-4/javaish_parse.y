@@ -8,40 +8,40 @@ import JavaishTok
 %error { parseError }
 
 %token
-  "class"                      { TClass }
-  "new"                        { TNew }
-  "String"                     { TString }
-  "static"                     { TStatic }
-  "void"                       { TVoid }
-  "main"                       { TMain }
-  "public"                     { TPublic }
-  "return"                     { TReturn }
-  "extends"                    { TExtend }
-  "int"                        { TInt }
-  "boolean"                    { TBool }
-  "if"                         { TIf }
-  "else"                       { TElse }
-  "true"                       { TTrue }
-  "false"                      { TFalse }
-  "this"                       { TThis }
-  "length"                     { TLength }
-  "while"                      { TWhile }
-  integer_literal              { TIntLiteral $$ }
-  ident                        { TIdent $$ }
-  "{"                          { TLeftBrace }
-  "}"                          { TRightBrace }
-  ","                          { TComma }
-  "["                          { TLeftBrack }
-  "]"                          { TRightBrack }
-  op                           { TOp $$}
-  comop                        { TComOp $$ }
-  "("                          { TLeftParen }
-  ")"                          { TRightParen }
-  ";"                          { TSemiColon }
-  "."                          { TPeriod }
-  "!"                          { TNot }
-  "="                          { TEquals }
-  "System.out.println"         { TPrint }
+  "class"                      { TClass _ }
+  "new"                        { TNew _ }
+  "String"                     { TString _ }
+  "static"                     { TStatic _ }
+  "void"                       { TVoid _ }
+  "main"                       { TMain _ }
+  "public"                     { TPublic _ }
+  "return"                     { TReturn _ }
+  "extends"                    { TExtend _ }
+  "int"                        { TInt _ }
+  "boolean"                    { TBool _ }
+  "if"                         { TIf _ }
+  "else"                       { TElse _ }
+  "true"                       { TTrue _ }
+  "false"                      { TFalse _ }
+  "this"                       { TThis _ }
+  "length"                     { TLength _ }
+  "while"                      { TWhile _ }
+  integer_literal              { TIntLiteral _ $$ }
+  ident                        { TIdent _ $$ }
+  "{"                          { TLeftBrace _ }
+  "}"                          { TRightBrace _ }
+  ","                          { TComma _ }
+  "["                          { TLeftBrack _ }
+  "]"                          { TRightBrack _ }
+  op                           { TOp _ $$}
+  comop                        { TComOp _ $$ }
+  "("                          { TLeftParen _ }
+  ")"                          { TRightParen _ }
+  ";"                          { TSemiColon _ }
+  "."                          { TPeriod _ }
+  "!"                          { TNot _ }
+  "="                          { TEquals _ }
+  "System.out.println"         { TPrint _ }
 %%
 
 Program :
@@ -135,8 +135,6 @@ ExpRest :
 
 
 {
-parseError :: [Token] -> a
-parseError _ = error "Parse error"
 
 -- "tuple" = "double", "triple", "quadruple", ...
 
@@ -235,21 +233,28 @@ data ExpRest
     = ExpRest Exp
     deriving (Show, Eq)
 
-getLineNum :: AlexPosn ‐> Int
+getLineNum :: AlexPosn -> Int
 getLineNum (AlexPn offset lineNum colNum) = lineNum
 
-getColumnNum :: AlexPosn ‐> Int
+getColumnNum :: AlexPosn -> Int
 getColumnNum (AlexPn offset lineNum colNum) = colNum
 
 -- alexScanTokens :: String ‐> [token]
 
-alexScanTokens2 str = go (alexStartPos, '\n', str)
-    where go inp@(pos, _, str) =
-        case alexScan inp 0 of
-            AlexEOF -> []
-            AlexError _ -> error ("lexical error @ line " ++ show (getLineNum(pos))
-            AlexSkip inp' len -> go inp'
-            AlexToken inp' len act -> act pos (take len str) : go inp'
+--alexScanTokens2 str = go (alexStartPos, '\n', str)
+
+alexScanTokens2 str = go (alexStartPos, '\n', [], str)
+    where go inp@(pos, _, _, str) =
+            case alexScan inp 0 of
+                AlexEOF -> []
+                ( AlexError _ ) -> error ("lexical error @ line " ++ show (getLineNum(pos)) ++ " and column " ++ show (getColumnNum(pos)))
+                ( AlexSkip inp' len ) -> go inp'
+                ( AlexToken inp' len act ) -> act pos (take len str) : go inp'
+
+parseError :: [Token] -> a
+parseError tokenList = let pos = tokenPosn(head(tokenList))
+    in
+    error ("parse error at " ++ show (head(tokenList))++ show(getLineNum(pos)) ++ ":" ++ show(getColumnNum(pos)))
 
 main = do
     s <- getContents
@@ -261,6 +266,6 @@ main = do
   let parseTree = javaish (alexScanTokens inStr)
   putStrLn ("parseTree:" ++ show(parseTree))
   print "done"
-  -}
+-}
 
 }
