@@ -9,7 +9,7 @@ import JavaishTokenizer
 import JavaishParser
 
 -- map names of variables to types of variables
-type SymbolTable = Map.Map Ident Type
+type SymbolTable = Map.Map Ident TypeOnly
 type ClassTable = Map.Map Ident SymbolTable
 
 class_info :: Program -> ClassTable
@@ -23,7 +23,7 @@ class_info ( Program ( MClass main_name _ _ _ ) classes _ ) =
             where
                 stable = foldl symbol_table Map.empty fields
                 symbol_table :: SymbolTable -> ( Type, Ident ) -> SymbolTable
-                symbol_table table ( ty, id ) = Map.insert id ty table
+                symbol_table table ( ( Type ty _ ) , id ) = Map.insert id ty table
 
 typecheck_prog :: ClassTable -> Program -> Bool
 typecheck_prog cinfo ( Program m classes p ) =
@@ -31,7 +31,7 @@ typecheck_prog cinfo ( Program m classes p ) =
 
 typecheck_main :: ClassTable -> MainClass -> Bool
 typecheck_main cinfo ( MClass name args stmt p ) =
-  typecheck_stmt cinfo stmt
+  typecheck_stmt cinfo {- FIXME: -} Map.empty stmt
 
 typecheck_classdecl :: ClassTable -> ClassDecl -> Bool
 typecheck_classdecl cinfo ( ClassDecl name extends vdecls methods p ) =
@@ -39,52 +39,60 @@ typecheck_classdecl cinfo ( ClassDecl name extends vdecls methods p ) =
 
 typecheck_mdecl :: ClassTable -> MethodDecl -> Bool
 typecheck_mdecl cinfo ( MethodDecl ( Type rType pt ) name formals locals body rExp p ) =
-  case typecheck_exp cinfo rExp of
-    Just rExpType -> ( all ( typecheck_stmt cinfo ) body ) && rType == rExpType
+  case typecheck_exp cinfo minfo rExp of
+    Just rExpType -> body_check && rType == rExpType
     Nothing -> False
+    where
+        body_check = all ( typecheck_stmt cinfo minfo ) body
+        minfo = foldl symbol_table Map.empty ( formals ++ locals )
+        symbol_table :: SymbolTable -> ( Type, Ident ) -> SymbolTable
+        symbol_table table ( ( Type ty _ ), id ) = Map.insert id ty table
 
-typecheck_stmt :: ClassTable -> Statement -> Bool
-typecheck_stmt cinfo ( Stmt stmt p ) = case stmt of
-  ( SList stmts ) -> all ( typecheck_stmt cinfo ) stmts
+typecheck_stmt :: ClassTable -> SymbolTable -> Statement -> Bool
+typecheck_stmt cinfo minfo ( Stmt stmt p ) = case stmt of
+  ( SList stmts ) -> all typecheck_stmt_lcl stmts
   ( SIfElse e st se ) ->
-    case typecheck_exp cinfo e of
-      Just( TypeBoolean ) -> all ( typecheck_stmt cinfo ) [ st, se ]
+    case typecheck_exp_lcl e of
+      Just( TypeBoolean ) -> all typecheck_stmt_lcl [ st, se ]
       _ -> False
   ( SWhile e body ) ->
-    case typecheck_exp cinfo e of
-      Just( TypeBoolean ) -> typecheck_stmt cinfo body
+    case typecheck_exp_lcl e of
+      Just( TypeBoolean ) -> typecheck_stmt_lcl body
       _ -> False
   ( SPrint e ) ->
-    case typecheck_exp cinfo e of
+    case typecheck_exp_lcl e of
       Just _ -> True
       _ -> False
   ( SAssign lhs rhs ) ->
-    case typecheck_exp cinfo rhs of
+    case typecheck_exp_lcl rhs of
       Just _ -> True
       _ -> False
   ( SArrayAssign lhs idx rhs ) ->
-    case ( typecheck_exp cinfo idx, typecheck_exp cinfo rhs ) of
+    case ( typecheck_exp_lcl idx, typecheck_exp_lcl rhs ) of
       ( Just TypeInt, Just _ ) -> True
       _ -> False
   ( StatementError ) -> False
+  where 
+      typecheck_stmt_lcl = typecheck_stmt cinfo minfo
+      typecheck_exp_lcl = typecheck_exp cinfo minfo
 
-typecheck_exp :: ClassTable -> Exp -> Maybe TypeOnly
-typecheck_exp cinfo ( Exp exp p ) = case exp of
+typecheck_exp :: ClassTable -> SymbolTable -> Exp -> Maybe TypeOnly
+typecheck_exp cinfo minfo ( Exp exp p ) = case exp of
   ( ExpBool _ ) -> Just( TypeBoolean )
   ( ExpInt _ )  -> Just( TypeInt )
   ( ExpNewInt e ) ->
-    case typecheck_exp cinfo e of
+    case typecheck_exp_lcl e of
       Just TypeInt -> Just( TypeIntArray )
       _ -> Nothing
   ( ExpArray e1 e2 ) ->
-    case typecheck_exp cinfo e1 of
+    case typecheck_exp_lcl e1 of
       Just TypeIntArray ->
-        case typecheck_exp cinfo e2 of
+        case typecheck_exp_lcl e2 of
           Just TypeInt -> Just( TypeInt )
           _ -> Nothing
       _ -> Nothing
   ( ExpNot e ) ->
-    case typecheck_exp cinfo e of
+    case typecheck_exp_lcl e of
       Just TypeBoolean -> Just( TypeBoolean )
       _ -> Nothing
   ( ExpOp e1 c e2 ) ->
@@ -101,8 +109,8 @@ typecheck_exp cinfo ( Exp exp p ) = case exp of
           Nothing
       _ -> Nothing
     where
-      t1 = typecheck_exp cinfo e1
-      t2 = typecheck_exp cinfo e2
+      t1 = typecheck_exp_lcl e1
+      t2 = typecheck_exp_lcl e2
   ( ExpNewIdent cname ) -> 
       if Map.member cname cinfo then
           Just ( TypeIdent cname )
@@ -110,8 +118,8 @@ typecheck_exp cinfo ( Exp exp p ) = case exp of
           Nothing
   ( ExpComOp e1 c e2 ) -> 
       do
-          jt1 <- typecheck_exp cinfo e1
-          jt2 <- typecheck_exp cinfo e2
+          jt1 <- typecheck_exp_lcl e1
+          jt2 <- typecheck_exp_lcl e2
           case ( jt1, jt2 ) of
               ( TypeInt, TypeInt ) ->
                   if elem c "<=" then
@@ -124,11 +132,13 @@ typecheck_exp cinfo ( Exp exp p ) = case exp of
                   else
                       Nothing
   ( ExpFCall obj m ps ) -> Nothing
-  ( ExpIdent v ) -> Nothing
+  ( ExpIdent v ) -> Map.lookup v minfo
   ( ExpExp e ) -> Nothing
   ( ExpThis ) -> Nothing
   ( ExpLength e ) -> Nothing
   ( ExpError ) -> Nothing
+  where
+      typecheck_exp_lcl = typecheck_exp cinfo minfo
 
 main = do
   inStr <- getContents
