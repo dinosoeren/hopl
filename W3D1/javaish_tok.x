@@ -41,6 +41,7 @@ tokens :-
   "!"        { addPosn TNot }
   [\+\-\*\/] { addPosnS( TOp . head ) }
   "<"        { addPosnS( TComOp . head ) }
+  "=="       { addPosnS( TComOp . head ) }
   "="        { addPosn TAssign }
   ";"        { addPosn TSemiColon }
   "("        { addPosn TLeftParen }

@@ -93,7 +93,12 @@ typecheck_exp cnames ( Exp exp p ) = case exp of
   ( ExpComOp e1 c e2 ) -> 
     case ( t1, t2 ) of
       ( Just TypeInt, Just TypeInt ) ->
-        if elem c "<" then
+        if elem c "<=" then
+          Just TypeBoolean
+        else
+          Nothing
+      ( Just jt1, Just jt2 ) ->
+        if jt1 == jt2 && elem c "=" then
           Just TypeBoolean
         else
           Nothing
