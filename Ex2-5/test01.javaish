@@ -9,6 +9,7 @@ class f2 {
     public int f( int t )
     {
         { x = 4; }
+        { x = new f2(); }
         return 4;
     }
 }

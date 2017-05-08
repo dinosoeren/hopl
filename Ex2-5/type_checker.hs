@@ -8,8 +8,12 @@ import JavaishTokenizer
 import JavaishParser
 
 class_names :: Program -> Set.Set String
-class_names p =
-  Set.insert "Unimplemented" Set.empty
+class_names ( Program ( MClass name _ _ ) class_decl_list ) =
+    Set.insert name ( class_decl_list_to_set Set.empty ( classdecllist_to_classdecl_list class_decl_list ) )
+    where
+        class_decl_list_to_set :: Set.Set String -> [ ClassDecl ] -> Set.Set String
+        class_decl_list_to_set s [] = s
+        class_decl_list_to_set s (( ClassDecl name _ _ _ ) : l) = Set.insert name ( class_decl_list_to_set s l )
 
 typecheck_prog :: Set.Set String -> Program -> Bool
 typecheck_prog cnames ( Program m cl ) =
@@ -96,7 +100,11 @@ typecheck_exp cnames exp = case exp of
     where
       t1 = typecheck_exp cnames e1
       t2 = typecheck_exp cnames e2
-  ( ExpNewIdent cname ) -> Just( TypeIdent "Unimplemented" )
+  ( ExpNewIdent cname ) ->
+      if ( Set.member cname cnames ) == True then 
+          Just( TypeIdent cname )
+      else
+          Nothing
   ( ExpComOp e1 c e2 ) -> Nothing
   ( ExpFCall obj m ps ) -> Nothing
   ( ExpIdent v ) -> Nothing
