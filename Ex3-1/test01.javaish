@@ -8,7 +8,11 @@ class T01 {
 class f2 {
     public int f( int t )
     {
+        int x;
+        f2 y;
         { x = 4; }
+        { y = new f2(); }
+        { z = y.f(x); }
         return 4;
     }
 }
