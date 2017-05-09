@@ -10,7 +10,8 @@ import JavaishParser
 
 -- map names of variables to types of variables
 type SymbolTable = Map.Map Ident TypeOnly
-type ClassTable = Map.Map Ident SymbolTable
+type MethodTable = Map.Map Ident ( TypeOnly, [ TypeOnly ] ) -- name to ( return type, arg types )
+type ClassTable = Map.Map Ident ( SymbolTable, MethodTable )
 
 class_info :: Program -> ClassTable
 class_info ( Program ( MClass main_name _ _ _ ) classes _ ) =
@@ -21,7 +22,7 @@ class_info ( Program ( MClass main_name _ _ _ ) classes _ ) =
         class_table cmap ( ClassDecl name _ fields _ _ ) = 
             Map.insert name stable cmap
             where
-                stable = foldl symbol_table Map.empty fields
+                stable = foldl symbol_table Map.empty fields -- fix Map.empty to include cinfo (from cname)
                 symbol_table :: SymbolTable -> ( Type, Ident ) -> SymbolTable
                 symbol_table table ( ( Type ty _ ) , id ) = Map.insert id ty table
 
