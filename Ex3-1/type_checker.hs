@@ -154,13 +154,13 @@ typecheck_exp class_name cinfo mvars ( Exp exp p ) = case exp of
                     ci <- Map.lookup cname cinfo -- class info
                     case ci of
                         ( _, method_table ) ->
-                            if valid_mname && ( ps_match ta ps )  then
+                            if valid_mname && ( ps_match type_args ps ) then
                                 Just ( ret_type )
                             else
                                 Nothing
                             where
                                 valid_mname = Map.member m method_table
-                                Just ( ret_type, ta ) = Map.lookup m method_table
+                                Just ( ret_type, type_args ) = Map.lookup m method_table
                                 ps_match :: [TypeOnly] -> [Exp] -> Bool
                                 ps_match _ [] = True
                                 ps_match ( ty : tr ) ( e : er ) = 
