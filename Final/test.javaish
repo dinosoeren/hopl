@@ -1,0 +1,44 @@
+class T01 {
+    public static void main( String [] args )
+    {
+        System.out.println( (new kiddo()).f2(1) );
+    }
+}
+
+class C1 {
+    C2 child;
+    public int f(int a) {
+        
+        int b;
+        { child = new C2();
+          b = a + child.g(5);
+          b = b + child.g(5); }
+        return b;
+    }
+}
+
+class C2 {
+    int value;
+
+    public int g(int a) {
+        { value = value + a; }
+        return a;
+    }
+}
+
+class parent {
+    int g;
+
+    public int f1(int a) {
+        { System.out.println( 2 ); }
+        return a;
+    }
+}
+
+class kiddo extends parent {
+
+    public int f2(int b) {
+        { System.out.println( 3 ); }
+        return this.f1(b);
+    }
+}

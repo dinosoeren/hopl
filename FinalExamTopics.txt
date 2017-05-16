@@ -1,0 +1,7 @@
+- tokenizing (regexes, NFA's DFA's)
+- haskell lists, map, fold, filter
+- LR shift/reduce
+- ambiguous grammars ( ambiguities result from non-terminals on the edges of tokens )
+- syntax trees ( from programs )
+- expression interpretation order
+- static and dynamic semantics (progress and preservation)

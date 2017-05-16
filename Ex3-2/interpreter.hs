@@ -17,6 +17,10 @@ data InterpState = InterpState { nextObjId :: Int }
 type FieldValueTable = Map.Map Ident Value
 type ObjId = Int
 
+-- key: class names
+-- value: list of fields for that class, with default values
+type ClassTable = Map.Map Ident [ ( Ident, Value ) ]
+
 data Value
   = VInt Int
   | VFloat Float
@@ -24,7 +28,7 @@ data Value
   -- 1st param: object identity
   -- 2nd param: class name
   -- 3rd param: field values
-  | VObj ObjId Ident FieldValueTable
+  | VObj Maybe( ObjId Ident FieldValueTable )
   | VBool Bool
   | VArray Int [ Value ]
   deriving( Show, Eq )
@@ -68,8 +72,10 @@ interp_exp prevState table ( Exp e p ) =
                 case Map.lookup v table of
                     Just val -> nochange( val )
                     Nothing -> undefined
-            ExpNewIdent cname -> undefined
-                -- nochange( VObj objid cname tbl ) -- TODO: unimplemented
+            ExpNewIdent cname -> 
+                let id = nextObjId prevState in
+                let obj = VObj id cname Map.empty in
+                    ( obj, InterpState{ nextObjId=id+1 } )
             ExpThis -> undefined
             ExpNot e -> 
                 let ( VBool b, _ ) = interp_exp_simp e in
